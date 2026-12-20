@@ -1,36 +1,80 @@
-<?php 
+<?php
 session_start();
 require_once 'db.php';
 
-if(!isset($$_SESSION['user_id'])){
-echo json_encode(["success" => false, "message" => "please login."]);
-exit;
+header('Content-Type: application/json');
 
-}
-if ($_SERVER['REQUEST_METHOD'] == 'GET'){
-
-$SQL = "SELECT * FROM contacts";
-$stmt = $conn->query(sql);
-echo json_encode([
-    "success" =>true, "contacts" => $tmt->fetchAll(PDO::FETCH_ASSOC)
-]);
-}
-IF($_SERVER['REQUEST_METHOD'] == 'POST'){
-    $sql ="INSERT INTO COMTACTS'(title,firstname,lastname,email,company, telephone,type,assigned_to,created_by) VALUES(?,?,?,?,?,?,?,?,?,)";
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([
-    $_POST['title'],
-    $_POST['firstname'],
-    $_POST['lastname'],
-    $_POST['email'],
-    $_POST['telephon'],
-    $_POST['company'],
-    $_POST['type'],
-
-    $_POST['assigned_to'],
-    $_POST['user_id'],
+if (!isset($_SESSION['user_id'])) {
+    echo json_encode([
+        "success" => false,
+        "message" => "Please login."
     ]);
+    exit;
+}
 
-    echo json_encode(["success" => true, "message" => "contacy added"]);    }
-exit;
+if ($_SERVER['REQUEST_METHOD'] == 'GET') {
+
+    $sql = "SELECT * FROM contacts";
+    $stmt = $conn->query($sql);
+
+    echo json_encode([
+        "success" => true,
+        "contacts" => $stmt->fetchAll(PDO::FETCH_ASSOC)
+    ]);
+    exit;
+}
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+
+    if (
+        empty(trim($_POST['firstname'] ?? '')) ||
+        empty(trim($_POST['lastname'] ?? '')) ||
+        !filter_var($_POST['email'] ?? '', FILTER_VALIDATE_EMAIL) ||
+        !in_array($_POST['type'] ?? '', ['Sales Lead', 'Support']) ||
+        empty($_POST['assigned_to'])
+    ) {
+        echo json_encode([
+            "success" => false,
+            "message" => "Please enter valid contact information."
+        ]);
+        exit;
+    }
+
+    $sql = "INSERT INTO contacts
+        (title, firstname, lastname, email, telephone,
+        company, type, assigned_to, created_by)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+    $stmt = $conn->prepare($sql);
+
+    try {
+
+        $stmt->execute([
+            $_POST['title'] ?? '',
+            trim($_POST['firstname']),
+            trim($_POST['lastname']),
+            trim($_POST['email']),
+            $_POST['telephone'] ?? '',
+            $_POST['company'] ?? '',
+            $_POST['type'],
+            $_POST['assigned_to'],
+            $_SESSION['user_id']
+        ]);
+
+        echo json_encode([
+            "success" => true,
+            "message" => "Contact added successfully."
+        ]);
+
+    } catch (PDOException $e) {
+
+        echo json_encode([
+            "success" => false,
+            "message" => "Unable to add contact."
+        ]);
+
+    }
+
+    exit;
+}
 ?>

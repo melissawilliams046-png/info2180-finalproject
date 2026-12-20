@@ -4,16 +4,23 @@ require_once 'db.php';
 
 header('Content-Type: application/json');
 
-if (isset($_SESSION['user_id'])){
-    echo json_encode(["succes" => false, "message" => "Please log in."]);
+if (!isset($_SESSION['user_id'])){
+    echo json_encode(["success" => false, "message" => "Please log in."]);
     exit;
 
 }
-if ($_SERVER['REQUEST_METHOD'] == 'post'){
+if ($_SERVER['REQUEST_METHOD'] == 'POST'){
     $sql = "UPDATE contacts
-    set type = ?, assigned_to = ?, updated_at = NOW()
+    set assigned_to= ?, updated_at = NOW()
     WHERE id = ?";
 
+    $sql = "UPDATE contacts
+    SET type = CASE
+        WHEN type = 'Sales Lead' THEN 'Support'
+        ELSE type
+    END,
+    updated_at = NOW()
+    WHERE id = ?";
     $stmt = $conn->prepare($sql);
 
     $stmt->execute([ $_POST['type'],
