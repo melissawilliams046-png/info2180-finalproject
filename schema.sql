@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 19, 2026 at 06:00 AM
+-- Generation Time: Dec 20, 2026 at 05:43 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -29,9 +29,9 @@ SET time_zone = "+00:00";
 
 CREATE TABLE `contacts` (
   `id` int(11) NOT NULL,
-  `tittle` varchar(20) DEFAULT NULL,
+  `title` varchar(20) DEFAULT NULL,
   `firstname` varchar(100) NOT NULL,
-  `Lastname` varchar(100) NOT NULL,
+  `lastname` varchar(100) NOT NULL,
   `email` varchar(150) DEFAULT NULL,
   `telephone` varchar(30) DEFAULT NULL,
   `company` varchar(150) DEFAULT NULL,
@@ -39,7 +39,7 @@ CREATE TABLE `contacts` (
   `assigned_to` int(11) DEFAULT NULL,
   `created_by` int(11) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
-  `update_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+  `updated_at` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
@@ -52,7 +52,7 @@ CREATE TABLE `notes` (
   `id` int(11) NOT NULL,
   `contact_id` int(11) NOT NULL,
   `comment` text NOT NULL,
-  `Created_by` int(11) NOT NULL,
+  `created_by` int(11) NOT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -97,7 +97,7 @@ ALTER TABLE `contacts`
 ALTER TABLE `notes`
   ADD PRIMARY KEY (`id`),
   ADD KEY `contact_id` (`contact_id`),
-  ADD KEY `Created_by` (`Created_by`);
+  ADD KEY `Created_by` (`created_by`);
 
 --
 -- Indexes for table `users`
